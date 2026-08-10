@@ -66,10 +66,9 @@ async def main() -> None:
                    percentile_cont(0.95) WITHIN GROUP (ORDER BY d) p95,
                    percentile_cont(0.99) WITHIN GROUP (ORDER BY d) p99
             FROM (
-              SELECT EXTRACT(EPOCH FROM (rm_time - w.committed_at)) * 1000 AS d
+              SELECT EXTRACT(EPOCH FROM (rm.projected_at - w.committed_at)) * 1000 AS d
               FROM read_models rm
-              JOIN LATERAL (SELECT committed_at FROM wal w WHERE w.lsn = rm.src_lsn) w ON true
-              JOIN LATERAL (SELECT clock_timestamp() AS rm_time) t ON true
+              JOIN wal w ON w.lsn = rm.src_lsn
             ) x WHERE d >= 0
             """
         )
@@ -82,6 +81,9 @@ async def main() -> None:
     report = {
         "orders": n_orders,
         "total_changes": total_changes,
+        "propagation_p50_ms": round(float(lat["p50"]), 1) if lat["p50"] is not None else None,
+        "propagation_p95_ms": round(float(lat["p95"]), 1) if lat["p95"] is not None else None,
+        "propagation_p99_ms": round(float(lat["p99"]), 1) if lat["p99"] is not None else None,
         "ingest_plus_project_wall_s": round(wall, 2),
         "throughput_changes_per_s": round(total_changes / wall, 1),
         "replay_rebuild_s": round(replay_wall, 2),

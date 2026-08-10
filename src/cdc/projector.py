@@ -60,8 +60,10 @@ class Projector:
         items = await conn.fetch("SELECT * FROM order_items WHERE order_id=$1", order_id)
         doc = build_document(dict(order), [dict(i) for i in items])
         await conn.execute(
-            "INSERT INTO read_models (order_id, doc, src_lsn) VALUES ($1, $2::jsonb, $3) "
-            "ON CONFLICT (order_id) DO UPDATE SET doc = EXCLUDED.doc, src_lsn = EXCLUDED.src_lsn",
+            "INSERT INTO read_models (order_id, doc, src_lsn, projected_at) "
+            "VALUES ($1, $2::jsonb, $3, clock_timestamp()) "
+            "ON CONFLICT (order_id) DO UPDATE SET doc = EXCLUDED.doc, "
+            "src_lsn = EXCLUDED.src_lsn, projected_at = clock_timestamp()",
             order_id, json.dumps(doc), at_lsn)
 
     async def run_once(self) -> int:

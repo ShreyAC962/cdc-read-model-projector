@@ -1,8 +1,11 @@
 {
   "orders": 2000,
   "total_changes": 6971,
-  "ingest_plus_project_wall_s": 7.75,
-  "throughput_changes_per_s": 899.0,
-  "replay_rebuild_s": 2.48,
-  "replay_changes_per_s": 2813.4
+  "propagation_p50_ms": 4.3,
+  "propagation_p95_ms": 7.0,
+  "propagation_p99_ms": 8.6,
+  "ingest_plus_project_wall_s": 7.56,
+  "throughput_changes_per_s": 921.8,
+  "replay_rebuild_s": 2.4,
+  "replay_changes_per_s": 2908.6
 }

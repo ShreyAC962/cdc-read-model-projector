@@ -31,9 +31,10 @@ CREATE INDEX IF NOT EXISTS wal_lsn ON wal (lsn);
 -- Read-model store: denormalized order documents. Models a MongoDB collection;
 -- the prod adapter writes the same documents to Mongo via motor.
 CREATE TABLE IF NOT EXISTS read_models (
-    order_id TEXT PRIMARY KEY,
-    doc      JSONB NOT NULL,
-    src_lsn  BIGINT NOT NULL          -- the lsn this document reflects
+    order_id     TEXT PRIMARY KEY,
+    doc          JSONB NOT NULL,
+    src_lsn      BIGINT NOT NULL,      -- the lsn this document reflects
+    projected_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp()
 );
 
 -- Projector checkpoint: the last lsn applied. Advanced in the same transaction
