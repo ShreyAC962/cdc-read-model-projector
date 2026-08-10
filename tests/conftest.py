@@ -1,4 +1,5 @@
 import pytest_asyncio
+
 from cdc.config import Settings
 from cdc.db import apply_schema, create_pool, reset
 

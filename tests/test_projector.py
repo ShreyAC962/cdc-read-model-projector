@@ -1,9 +1,10 @@
 import json
 
 import pytest
+
+from cdc import writer
 from cdc.projector import Projector, build_document
 from cdc.verify import divergences
-from cdc import writer
 
 
 def test_build_document_is_deterministic():

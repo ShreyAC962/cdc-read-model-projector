@@ -1,9 +1,10 @@
 import json
 
 import pytest
+
+from cdc import writer
 from cdc.projector import Projector
 from cdc.verify import divergences
-from cdc import writer
 
 
 @pytest.mark.asyncio

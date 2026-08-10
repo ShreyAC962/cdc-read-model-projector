@@ -18,10 +18,10 @@ import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "src"))
 
+from cdc import writer  # noqa: E402
 from cdc.config import Settings  # noqa: E402
 from cdc.db import apply_schema, create_pool, reset  # noqa: E402
 from cdc.projector import Projector  # noqa: E402
-from cdc import writer  # noqa: E402
 
 
 async def main() -> None:
@@ -46,7 +46,7 @@ async def main() -> None:
         oid = f"o{i:05d}"
         await writer.create_order(pool, oid, rng.choice(["alice", "bob", "carol"]))
         for _ in range(rng.randint(1, 4)):
-            await writer.add_item(pool, oid, f"SKU-{rng.randint(1,50)}", rng.randint(1, 5), rng.randint(100, 5000))
+            await writer.add_item(pool, oid, f"SKU-{rng.randint(1,50)}", rng.randint(1, 5), rng.randint(100, 5000))  # noqa: E501
     # wait for the read model to catch up to all orders
     while True:
         async with pool.acquire() as c:
