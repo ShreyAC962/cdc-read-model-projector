@@ -1,0 +1,8 @@
+{
+  "orders": 2000,
+  "total_changes": 6971,
+  "ingest_plus_project_wall_s": 7.75,
+  "throughput_changes_per_s": 899.0,
+  "replay_rebuild_s": 2.48,
+  "replay_changes_per_s": 2813.4
+}
