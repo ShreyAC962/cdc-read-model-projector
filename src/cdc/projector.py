@@ -70,20 +70,33 @@ class Projector:
             async with conn.transaction():
                 cp = await conn.fetchval(
                     "SELECT last_lsn FROM projector_checkpoint WHERE id=1 FOR UPDATE")
+                # Transaction-visibility watermark: xmin is the smallest xid a new
+                # snapshot still considers in-flight. A change whose xid < xmin is
+                # from a settled transaction and safe to apply; a change with
+                # xid >= xmin may have a sibling with a LOWER lsn that has not yet
+                # committed, so we must not advance past it (the out-of-order-commit
+                # lost-update hazard; see the README war story).
+                xmin = await conn.fetchval("SELECT pg_snapshot_xmin(pg_current_snapshot())")
                 changes = await conn.fetch(
-                    "SELECT lsn, key FROM wal WHERE lsn > $1 ORDER BY lsn LIMIT $2", cp, self._batch)
+                    "SELECT lsn, key, xid FROM wal WHERE lsn > $1 ORDER BY lsn LIMIT $2", cp, self._batch)
                 if not changes:
                     return 0
-                # Collapse to the affected orders in lsn order; rebuild each once at
-                # the max lsn seen for it in this batch.
-                last_for_order: dict[str, int] = {}
+                # Take only the contiguous prefix of settled changes; stop at the
+                # first in-flight transaction's change.
+                safe = []
                 for c in changes:
+                    if c["xid"] >= xmin:
+                        break
+                    safe.append(c)
+                if not safe:
+                    return 0
+                last_for_order: dict[str, int] = {}
+                for c in safe:
                     last_for_order[c["key"]] = c["lsn"]
                 for order_id in last_for_order:  # dict preserves first-seen order
                     await self._rebuild_order(conn, order_id, last_for_order[order_id])
-                max_lsn = changes[-1]["lsn"]
-                await conn.execute("UPDATE projector_checkpoint SET last_lsn=$1 WHERE id=1", max_lsn)
-                return len(changes)
+                await conn.execute("UPDATE projector_checkpoint SET last_lsn=$1 WHERE id=1", safe[-1]["lsn"])
+                return len(safe)
 
     async def catch_up(self) -> int:
         total = 0

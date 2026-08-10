@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS order_items (
 -- this exactly as it would a replication slot.
 CREATE TABLE IF NOT EXISTS wal (
     lsn      BIGSERIAL PRIMARY KEY,
+    xid      BIGINT NOT NULL DEFAULT txid_current(),  -- the producing transaction
     tbl      TEXT NOT NULL,
     op       TEXT NOT NULL,           -- insert | update | delete
     key      TEXT NOT NULL,           -- order_id the change belongs to
